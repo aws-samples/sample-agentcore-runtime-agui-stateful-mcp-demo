@@ -1,0 +1,8 @@
+strands-agents
+ag-ui-protocol
+ag-ui-strands
+fastmcp>=2.10.0
+fastapi
+uvicorn
+boto3
+requests

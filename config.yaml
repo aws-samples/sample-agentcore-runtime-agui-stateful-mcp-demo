@@ -1,0 +1,28 @@
+# =============================================================================
+# AG-UI + MCP Demo Configuration
+# =============================================================================
+
+project:
+  name: agui-mcp-demo
+  region: us-east-1
+
+cognito:
+  test_user_email: testuser@example.com
+  test_user_password: DemoPass123!
+
+model:
+  model_id: us.anthropic.claude-sonnet-4-20250514-v1:0
+
+mcp_server:
+  # Agent names must use only letters, numbers, underscores (no hyphens)
+  agent_name: agui_mcp_fin_server
+  entrypoint: server.py
+  requirements_file: requirements.txt
+
+agent:
+  agent_name: agui_mcp_fin_agent
+  entrypoint: main.py
+  requirements_file: requirements.txt
+
+frontend:
+  port: 3001

@@ -1,0 +1,3 @@
+fastmcp>=2.10.0
+pydantic
+boto3  # only needed if USE_DYNAMODB=true
