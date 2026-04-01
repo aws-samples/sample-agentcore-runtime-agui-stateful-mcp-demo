@@ -40,6 +40,9 @@ class DescriptionInput(BaseModel):
 class CategoryInput(BaseModel):
     category: str
 
+class SourceInput(BaseModel):
+    source: str
+
 class ConfirmInput(BaseModel):
     confirm: str
 
@@ -107,7 +110,7 @@ async def add_expense_interactive(user_alias: str, ctx: Context) -> str:
     # Step 1: Ask for amount
     result = await ctx.elicit(
         message="Please enter the expense amount (e.g., 45.50):",
-        schema=AmountInput,
+        response_type=AmountInput,
     )
     if not isinstance(result, AcceptedElicitation):
         return "Expense entry cancelled at amount step."
@@ -116,7 +119,7 @@ async def add_expense_interactive(user_alias: str, ctx: Context) -> str:
     # Step 2: Ask for description
     result = await ctx.elicit(
         message=f"Amount: ${amount:.2f}. Now enter a description for this expense:",
-        schema=DescriptionInput,
+        response_type=DescriptionInput,
     )
     if not isinstance(result, AcceptedElicitation):
         return "Expense entry cancelled at description step."
@@ -128,7 +131,7 @@ async def add_expense_interactive(user_alias: str, ctx: Context) -> str:
             f"Amount: ${amount:.2f}, Description: '{description}'. "
             "Choose a category (food, transport, entertainment, bills, other):"
         ),
-        schema=CategoryInput,
+        response_type=CategoryInput,
     )
     if not isinstance(result, AcceptedElicitation):
         return "Expense entry cancelled at category step."
@@ -143,13 +146,72 @@ async def add_expense_interactive(user_alias: str, ctx: Context) -> str:
             f"  Category: {category}\n"
             f"Type 'Yes' to confirm or anything else to cancel:"
         ),
-        schema=ConfirmInput,
+        response_type=ConfirmInput,
     )
     if not isinstance(result, AcceptedElicitation) or result.data.confirm.lower() != "yes":
         return "Expense entry cancelled by user."
 
     # Add the expense
     return db.add_transaction(user_alias, "expense", -abs(amount), description, category)
+
+
+# ==================================================================
+# Elicitation Tool - Interactive Income Entry
+# ==================================================================
+
+@mcp.tool()
+async def add_income_interactive(user_alias: str, ctx: Context) -> str:
+    """
+    Interactively add new income using elicitation.
+    Asks the user step-by-step for amount, description, source, and confirmation.
+    This demonstrates MCP Elicitation where the server requests input from the client.
+    """
+    # Step 1: Ask for amount
+    result = await ctx.elicit(
+        message="Please enter the income amount (e.g., 3000.00):",
+        response_type=AmountInput,
+    )
+    if not isinstance(result, AcceptedElicitation):
+        return "Income entry cancelled at amount step."
+    amount = result.data.amount
+
+    # Step 2: Ask for description
+    result = await ctx.elicit(
+        message=f"Amount: ${amount:.2f}. Now enter a description for this income:",
+        response_type=DescriptionInput,
+    )
+    if not isinstance(result, AcceptedElicitation):
+        return "Income entry cancelled at description step."
+    description = result.data.description
+
+    # Step 3: Ask for source
+    result = await ctx.elicit(
+        message=(
+            f"Amount: ${amount:.2f}, Description: '{description}'. "
+            "Choose a source (salary, freelance, investment, gift, other):"
+        ),
+        response_type=SourceInput,
+    )
+    if not isinstance(result, AcceptedElicitation):
+        return "Income entry cancelled at source step."
+    source = result.data.source
+
+    # Step 4: Confirm
+    result = await ctx.elicit(
+        message=(
+            f"Please confirm adding this income:\n"
+            f"  Amount: ${amount:.2f}\n"
+            f"  Description: {description}\n"
+            f"  Source: {source}\n"
+            f"Type 'Yes' to confirm or anything else to cancel:"
+        ),
+        response_type=ConfirmInput,
+    )
+    if not isinstance(result, AcceptedElicitation) or result.data.confirm.lower() != "yes":
+        return "Income entry cancelled by user."
+
+    # Add the income
+    return db.add_transaction(user_alias, "income", abs(amount), description, source)
 
 
 # ==================================================================
